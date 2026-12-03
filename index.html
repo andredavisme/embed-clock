@@ -1,16 +1,63 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Embed Clock</title>
-<style>body{margin:0;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;background:#111;color:#0f0}#t{font-size:3rem;font-variant-numeric:tabular-nums}#z,#v{opacity:.6;font-size:.8rem;text-align:center}</style></head>
-<body><div><div id="t"></div><div id="z"></div><div id="v"></div></div>
+<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>EMBED-CLOCK</title>
+<style>
+html,body{margin:0}
+body{background:#000;color:#33ff33;font-family:'Courier New',Courier,monospace;font-size:16px;line-height:1.35;min-height:100vh}
+body.page{background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0,rgba(0,0,0,.25) 1px,transparent 1px,transparent 3px),#001a00;text-shadow:0 0 4px #33ff33}
+body.embed{background:transparent;text-shadow:none;overflow:hidden}
+.wrap{max-width:760px;margin:0 auto;padding:20px}
+h1,h2{font-size:1em;margin:1.2em 0 .4em;font-weight:normal}
+h2:before{content:'> '}
+pre{white-space:pre-wrap;border:1px solid #33ff33;padding:8px;margin:.5em 0;overflow:auto}
+.clockbox{text-align:center;margin:12px 0}
+.lab{font-size:12px;opacity:.8;margin-top:4px}
+.cursor{animation:b 1s steps(1) infinite}
+@keyframes b{50%{opacity:0}}
+</style></head>
+<body class='page'>
+<div class='wrap'>
+<div id='doc'>
+<pre>EMBED-CLOCK [Version 1.1.0]
+(C) Data Solutions for Me. Demonstration program.
+
+C:\EMBED-CLOCK&gt;RUN DEMO<span class='cursor'>_</span></pre>
+<h2>WHAT THIS DEMONSTRATES</h2>
+<p>This page is one web application, hosted once on GitHub Pages. It can be placed on any other website by adding a single script tag. The clock is a stand-in for any application. An earlier version of this idea used an email form instead.</p>
+<p>There are two kinds of embed:</p>
+<p><b>1. SYNCED EMBED</b> (data-mode='synced'). The host page loads this application in an iframe. The code always comes from this repository, so every update here appears on every host site with no action by the host.</p>
+<p><b>2. STANDALONE EMBED</b> (data-mode='standalone'). The host page receives a copy of the application code, pinned at the version it was copied from. It runs independently of this page. When this application is updated, the copy does not change. It checks version.json here, and if the versions differ it shows an OUT OF SYNC notice. A standalone copy can be customized on the host site: time zone, style and color theme. The style options include a modern look that replaces this DOS look.</p>
+<h2>THE CLOCK</h2>
+</div>
+<div class='clockbox'><canvas id='c'></canvas><div class='lab' id='lab'></div></div>
+<div id='doc2'>
+<h2>EMBED CODE</h2>
+<pre>&lt;script src='https://andredavisme.github.io/embed-clock/embed.js'
+  data-mode='synced'&gt;&lt;/script&gt;
+
+&lt;script src='https://andredavisme.github.io/embed-clock/embed.js'
+  data-mode='standalone' data-style='modern' data-theme='dark'
+  data-tz='Europe/London'&gt;&lt;/script&gt;</pre>
+<p>URL options for this page: ?tz=Europe/London&amp;style=modern&amp;theme=blue. Themes: light, dark, blue. See <a href='demo.html' style='color:#33ff33'>demo.html</a> for both embed types side by side.</p>
+</div>
+</div>
 <script>
-const VERSION = "1.0.0";
-const DEFAULT_TZ = "America/New_York";
-const tz = new URLSearchParams(location.search).get("tz") || DEFAULT_TZ;
-function tick(){
-  document.getElementById("t").textContent = new Date().toLocaleTimeString([], {timeZone: tz});
-  document.getElementById("z").textContent = tz;
-}
-document.getElementById("v").textContent = "app v" + VERSION;
-tick(); setInterval(tick, 1000);
+var VERSION='1.1.0',Q=new URLSearchParams(location.search);
+var tz=Q.get('tz')||'America/New_York',embed=Q.get('embed')==='1',style=Q.get('style')||'dos',theme=Q.get('theme')||'light';
+var TH={light:{bg:'#ffffff',fg:'#222222',sec:'#e53935'},dark:{bg:'#1c1c24',fg:'#eeeeee',sec:'#ff5a5a'},blue:{bg:'#e8f1ff',fg:'#12326b',sec:'#ff8a00'}};
+function drawClock(c,tz,style,theme){
+var s=c.width,r=s/2,g=c.getContext('2d'),dos=style==='dos',T=dos?{bg:'#000000',fg:'#33ff33',sec:'#33ff33'}:(TH[theme]||TH.light),v={};
+new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',hour:'numeric',minute:'numeric',second:'numeric'}).formatToParts(new Date()).forEach(function(x){v[x.type]=+x.value;});
+var sec=v.second,min=v.minute+sec/60,hr=(v.hour%12)+min/60;
+g.clearRect(0,0,s,s);g.fillStyle=T.bg;g.strokeStyle=T.fg;g.lineCap=dos?'butt':'round';
+if(dos){g.fillRect(0,0,s,s);g.lineWidth=3;g.strokeRect(4,4,s-8,s-8);}else{g.beginPath();g.arc(r,r,r-4,0,6.2832);g.fill();g.lineWidth=2;g.stroke();}
+for(var i=0;i<(dos?12:60);i++){var big=dos||i%5===0,a=i*(dos?30:6)*Math.PI/180,o=r-(dos?14:8),n=o-(big?(dos?10:12):5);g.strokeStyle=T.fg;g.lineWidth=big?3:1;g.beginPath();g.moveTo(r+Math.sin(a)*o,r-Math.cos(a)*o);g.lineTo(r+Math.sin(a)*n,r-Math.cos(a)*n);g.stroke();}
+function h(f,l,w,col){var a=f*2*Math.PI;g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(r,r);g.lineTo(r+Math.sin(a)*l*r,r-Math.cos(a)*l*r);g.stroke();}
+h(hr/12,.5,5,T.fg);h(min/60,.75,3,T.fg);h(sec/60,.85,dos?1:2,T.sec);
+g.fillStyle=T.sec;g.beginPath();g.arc(r,r,4,0,6.2832);g.fill();}
+var c=document.getElementById('c'),lab=document.getElementById('lab');
+if(embed){document.body.className='embed';document.getElementById('doc').style.display='none';document.getElementById('doc2').style.display='none';c.width=c.height=Math.max(100,Math.min(window.innerWidth,window.innerHeight)-40);lab.textContent=tz+' | synced | live v'+VERSION;lab.style.color=style==='dos'?'#33ff33':'#666';}
+else{c.width=c.height=240;lab.textContent=tz+' | app v'+VERSION;}
+function tick(){drawClock(c,tz,style,theme);}
+tick();setInterval(tick,1000);
 </script></body></html>

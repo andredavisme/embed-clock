@@ -1,8 +1,10 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>Embed demo</title></head>
-<body>
-<h2>Synced embed (iframe to live app)</h2>
-<script src="embed.js" data-mode="synced"></script>
-<h2>Standalone embed (pinned copy, timezone selectable)</h2>
-<script src="embed.js" data-mode="standalone"></script>
+<html><head><meta charset='utf-8'><title>Embed demo</title></head>
+<body style='font-family:system-ui,sans-serif'>
+<h2>1. Synced embed (iframe to the live app, DOS style)</h2>
+<script src='embed.js' data-mode='synced'></script>
+<h2>2. Synced embed, modern style</h2>
+<script src='embed.js' data-mode='synced' data-style='modern' data-theme='dark' data-tz='Europe/London'></script>
+<h2>3. Standalone embed (pinned copy, customizable, shows out-of-sync notice)</h2>
+<script src='embed.js' data-mode='standalone' data-style='modern' data-theme='blue'></script>
 </body></html>
