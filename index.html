@@ -1,0 +1,16 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Embed Clock</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;background:#111;color:#0f0}#t{font-size:3rem;font-variant-numeric:tabular-nums}#z,#v{opacity:.6;font-size:.8rem;text-align:center}</style></head>
+<body><div><div id="t"></div><div id="z"></div><div id="v"></div></div>
+<script>
+const VERSION = "1.0.0";
+const DEFAULT_TZ = "America/New_York";
+const tz = new URLSearchParams(location.search).get("tz") || DEFAULT_TZ;
+function tick(){
+  document.getElementById("t").textContent = new Date().toLocaleTimeString([], {timeZone: tz});
+  document.getElementById("z").textContent = tz;
+}
+document.getElementById("v").textContent = "app v" + VERSION;
+tick(); setInterval(tick, 1000);
+</script></body></html>
